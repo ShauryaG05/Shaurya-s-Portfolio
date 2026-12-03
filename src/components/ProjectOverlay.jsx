@@ -299,12 +299,25 @@ export function ProjectOverlay({ projects, index, theme, origin, ownerName, onSe
 
         {/* 01 · System Architecture */}
         <motion.section {...rise(0.6)} className="mt-12 sm:mt-14">
-          <SectionHeading
-            index="01"
-            title="System Architecture"
-            subtitle="Component boundaries & request flow"
-            accentClass={tokens.accent}
-          />
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex items-baseline gap-3">
+              <span className={`font-mono text-xs font-semibold tracking-wider ${tokens.accent}`}>01</span>
+              <h3 className="text-xl font-bold tracking-[-0.03em] sm:text-2xl">System Architecture</h3>
+            </div>
+            <div className="flex items-center gap-3">
+              <p className="text-xs font-medium opacity-60 sm:text-sm">Component boundaries & request flow</p>
+              {p.docsUrl && (
+                <a
+                  href={p.docsUrl}
+                  {...ext}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-transform duration-200 hover:-translate-y-0.5 ${tokens.secondaryBtn}`}
+                >
+                  <span>System Diagram</span>
+                  <ArrowUpRight size={13} weight="bold" />
+                </a>
+              )}
+            </div>
+          </div>
           <div className="grid gap-3 md:grid-cols-3">
             {p.architecture.map((node, idx) => (
               <div key={node.layer} className="relative flex flex-col">
@@ -400,6 +413,16 @@ export function ProjectOverlay({ projects, index, theme, origin, ownerName, onSe
                   <span>Visit Live Site</span>
                   <ArrowUpRight size={16} weight="bold" />
                 </a>
+                {p.docsUrl && (
+                  <a
+                    href={p.docsUrl}
+                    {...ext}
+                    className={`inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-[transform,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.96] ${tokens.secondaryBtn}`}
+                  >
+                    <span>System Diagram</span>
+                    <ArrowUpRight size={15} weight="bold" />
+                  </a>
+                )}
                 {p.repoUrl && (
                   <a
                     href={p.repoUrl}
