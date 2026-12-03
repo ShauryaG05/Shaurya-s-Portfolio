@@ -62,7 +62,7 @@ export const content = {
     },
     {
       name: 'MVF',
-      url: 'https://www.movieforecasts.com/',
+      url: 'https://mvf-one.vercel.app/',
       repoUrl: 'https://github.com/ShauryaG05/MVF',
       category: 'Full-Stack Web Platform',
       tagline: 'Cinematic intelligence engine for box office forecasting, trending discovery, and deep-dive film analytics.',
