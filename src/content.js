@@ -7,10 +7,11 @@ export const content = {
       name: 'Packport',
       url: 'https://pack-port-nine.vercel.app/',
       repoUrl: 'https://github.com/ShauryaG05/PackPort',
+      docsUrl: 'https://packport-docs.vercel.app/',
       category: 'Developer Infrastructure',
       tagline: 'Centralized package telemetry and remote runtime maintenance across linked developer machines.',
       summary:
-        'PackPort unifies global Python (pip) and Node.js (npm) package auditing into one real-time dashboard. Developers pair local machines via a lightweight CLI agent and trigger package scans or upgrades remotely over persistent Socket.IO channels.',
+        'PackPort helps developers inspect outdated global Python (pip) and Node.js (npm) packages and trigger upgrades from one dashboard. Users sign in, link a local CLI agent to their account, and relay scan or upgrade requests over Socket.IO.',
       specs: [
         { label: 'Architecture', value: '3-Tier Client / Relay / Agent' },
         { label: 'Transport', value: 'REST + Socket.IO' },
@@ -22,37 +23,37 @@ export const content = {
           layer: 'View/',
           title: 'React 19 Dashboard',
           protocol: 'HTTPS + Socket.IO Client',
-          detail: 'Displays live outdated-package telemetry, linked machine status, and triggers remote upgrade actions.',
+          detail: 'Handles account sign-in, displays installed and outdated global package results, and triggers scan or upgrade requests.',
         },
         {
           layer: 'server/',
           title: 'Express 5 Relay & API',
           protocol: 'JWT Auth · Mongoose',
-          detail: 'Authenticates accounts, manages pairing codes, persists state in MongoDB, and routes scan events.',
+          detail: 'Authenticates sessions, issues account agent codes, persists data in MongoDB, and relays requests to linked agents over Socket.IO.',
         },
         {
           layer: 'agent/',
           title: 'Local CLI Daemon',
           protocol: 'pip · npm · Windows EXE',
-          detail: 'Pairs via account code, audits global packages locally, streams results back, and executes approved upgrades.',
+          detail: 'Links via account code, collects global npm and pip package telemetry, returns scan results, and runs approved upgrades locally.',
         },
       ],
       highlights: [
         {
-          title: 'Real-Time Bi-Directional Relay',
-          detail: 'Routes scan and upgrade commands from browser to linked developer workstations in real time over Socket.IO.',
+          title: 'Real-Time Socket.IO Relay',
+          detail: 'Routes scan and upgrade requests from the dashboard through the Express server directly to the linked local agent over Socket.IO.',
         },
         {
           title: 'Dual-Ecosystem Package Telemetry',
-          detail: 'Inspects both global npm dependencies and Python pip environments from a single unified control plane.',
+          detail: 'Audits global Node.js packages via npm and Python packages via pip from a single unified control plane.',
         },
         {
-          title: 'Account-Scoped CLI Pairing',
-          detail: 'Links machines cleanly via CLI commands (link, status, unlink, start) backed by JWT-authenticated sessions.',
+          title: 'Account-Scoped CLI Agent',
+          detail: 'Provides link, status, unlink, start, and --help commands, pairing tests, and a packaged Windows executable build.',
         },
         {
-          title: 'Interactive Architecture Docs',
-          detail: 'Includes a published system request-flow diagram alongside a compiled Windows executable build for the agent.',
+          title: 'Published System Diagram',
+          detail: 'Ships a dedicated static docs site (packport-docs.vercel.app) illustrating the full end-to-end request flow.',
         },
       ],
       stack: [
