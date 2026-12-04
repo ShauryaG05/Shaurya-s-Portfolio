@@ -1,278 +1,171 @@
-import { useCallback, useState } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
-import {
-  ArrowUpRight,
-  Check,
-  Copy,
-  GithubLogo,
-  LinkedinLogo,
-  PaperPlaneTilt,
-} from '@phosphor-icons/react'
-import { Hologram3D } from './Hologram3D'
+import { useState } from 'react'
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useReducedMotion } from 'motion/react'
+import { ArrowUpRight } from '@phosphor-icons/react'
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' }
-const ease = [0.2, 0, 0, 1]
-
-const hologramReplies = [
-  'Hey — drag to spin or click to pulse.',
-  'Always down to build something great.',
-  'Send a message using the form.',
-]
-
-const inputClass =
-  'w-full rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-sm text-paper placeholder:text-paper/45 transition-colors focus:border-white/60 focus:bg-white/15 focus:outline-none'
 
 export function ContactSection({ content: c }) {
-  const [form, setForm] = useState({ name: '', email: '', message: '' })
-  const [error, setError] = useState('')
-  const [sent, setSent] = useState(false)
+  const reduce = useReducedMotion()
   const [copied, setCopied] = useState(false)
-  const [pulseKey, setPulseKey] = useState(0)
-  const [replyIdx, setReplyIdx] = useState(0)
-  const [customReply, setCustomReply] = useState(null)
+  const [spinCount, setSpinCount] = useState(0)
+
+  const mx = useMotionValue(0)
+  const my = useMotionValue(0)
+  const spring = { stiffness: 120, damping: 18 }
+  const rx = useSpring(useTransform(my, [-1, 1], [6, -6]), spring)
+  const ry = useSpring(useTransform(mx, [-1, 1], [-8, 8]), spring)
 
   const handlePointerMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+    mx.set(((e.clientX - r.left) / r.width) * 2 - 1)
+    my.set(((e.clientY - r.top) / r.height) * 2 - 1)
   }
 
-  const handleHologramTap = useCallback(() => {
-    setCustomReply(null)
-    setReplyIdx((i) => (i + 1) % hologramReplies.length)
-  }, [])
-
-  const updateField = (key) => (e) => {
-    if (error) setError('')
-    if (sent) setSent(false)
-    setForm((prev) => ({ ...prev, [key]: e.target.value }))
-  }
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    const name = form.name.trim()
-    const email = form.email.trim()
-    const message = form.message.trim()
-
-    if (!name || !email || !message) {
-      setError('Please fill in your name, email, and message.')
-      return
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Please enter a valid email address.')
-      return
-    }
-
-    const subject = `Portfolio Contact from ${name}`
-    const body = `From: ${name} (${email})\n\n${message}`
-    window.location.href = `mailto:${c.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-
-    setSent(true)
-    setCustomReply(`Thanks ${name} — opening your mail app!`)
-    setPulseKey((k) => k + 1)
+  const handlePointerLeave = () => {
+    mx.set(0)
+    my.set(0)
   }
 
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(c.email)
       setCopied(true)
-      setCustomReply('Email copied!')
-      setPulseKey((k) => k + 1)
-      setTimeout(() => setCopied(false), 2000)
+      setTimeout(() => setCopied(false), 2400)
     } catch {
       window.location.href = `mailto:${c.email}`
     }
   }
 
-  const activeMessage = customReply ?? hologramReplies[replyIdx]
+  const orderedLinks = [...c.links].sort((a, b) => (a.label === 'LinkedIn' ? -1 : b.label === 'LinkedIn' ? 1 : 0))
 
   return (
     <footer
       id="contact"
       onPointerMove={handlePointerMove}
-      className="group/footer relative overflow-hidden rounded-[28px] bg-azure p-6 text-paper sm:p-10"
+      onPointerLeave={handlePointerLeave}
+      className="relative overflow-hidden rounded-[28px] bg-ink px-6 pt-10 text-paper sm:px-10 sm:pt-14"
     >
+      {/* Vertical 12-column architectural grid matching Hero */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
-        style={{ backgroundImage: 'repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,transparent 1px 8.333%)' }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/footer:opacity-100"
-        style={{
-          background:
-            'radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.14), transparent 70%)',
-        }}
+        style={{ backgroundImage: 'repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 8.333%)' }}
       />
 
-      <div className="relative z-10 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-10">
-        {/* Left: Contact Form & Links */}
-        <div className="flex flex-col justify-between">
+      <div className="relative z-10 grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-end">
+        {/* Left: Clean Editorial Contact */}
+        <div className="flex flex-col justify-between pb-8 sm:pb-10">
           <div>
-            <h2 className="text-sm font-semibold tracking-tight opacity-75">Contact</h2>
-
-            <p className="mt-3 max-w-xl text-[clamp(1.6rem,3.2vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.035em]">
-              Let’s build something worth shipping.
+            <h2 className="text-[clamp(2.5rem,5.8vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.04em]">
+              Got a project?
+            </h2>
+            <p className="mt-4 text-base text-paper/60 sm:text-lg">
+              I’m taking on new work.
             </p>
 
-            {/* Contact Form */}
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="mt-6 rounded-2xl border border-white/20 bg-navy/25 p-4 backdrop-blur-sm sm:p-5"
+            <a
+              href={`mailto:${c.email}`}
+              onClick={() => copyEmail()}
+              className="mt-8 inline-block break-all text-[clamp(1.35rem,2.8vw,2.15rem)] font-normal tracking-[-0.025em] text-paper underline decoration-paper/40 underline-offset-[10px] transition-colors duration-200 hover:decoration-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-azure"
             >
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-name" className="mb-1.5 block text-xs font-medium opacity-80">
-                    Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    name="name"
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={updateField('name')}
-                    placeholder="Your name"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="contact-email" className="mb-1.5 block text-xs font-medium opacity-80">
-                    Email
-                  </label>
-                  <input
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={updateField('email')}
-                    placeholder="you@example.com"
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <label htmlFor="contact-message" className="mb-1.5 block text-xs font-medium opacity-80">
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={3}
-                  required
-                  value={form.message}
-                  onChange={updateField('message')}
-                  placeholder="Tell me about what you’re building..."
-                  className={`${inputClass} resize-none`}
-                />
-              </div>
-
-              {error && (
-                <p role="alert" className="mt-2.5 text-xs font-medium text-butter">
-                  {error}
-                </p>
-              )}
-
-              {sent && (
-                <p role="status" className="mt-2.5 text-xs font-medium text-emerald-200">
-                  Your mail client should open with this message ready. No mail app configured? Use Copy Email below.
-                </p>
-              )}
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="submit"
-                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-paper px-5 text-sm font-semibold text-ink shadow-[0_2px_10px_rgba(10,10,10,.16)] transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.96]"
-                >
-                  <PaperPlaneTilt size={16} weight="bold" />
-                  <span>Send Message</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={copyEmail}
-                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/12 px-4 text-xs font-medium text-paper transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 active:scale-[0.96] sm:text-sm"
-                >
-                  {copied ? <Check size={15} weight="bold" className="text-emerald-300" /> : <Copy size={15} weight="bold" />}
-                  <span>{copied ? 'Copied' : c.email}</span>
-                </button>
-              </div>
-            </form>
-
-            {/* Social Links */}
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {c.links.map((l) => {
-                const isGitHub = l.label === 'GitHub'
-                return (
-                  <li key={l.label}>
-                    <a
-                      href={l.url}
-                      {...ext}
-                      className={`group/link flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] ${
-                        isGitHub
-                          ? 'border-[#363d45] bg-[#24292f] text-paper shadow-[0_4px_14px_rgba(10,10,10,.2)] hover:bg-[#2f363d]'
-                          : 'border-white/18 bg-white/8 hover:bg-white/16'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        {isGitHub ? <GithubLogo size={18} weight="bold" /> : <LinkedinLogo size={18} weight="bold" />}
-                        <span>{l.label}</span>
-                      </span>
-                      <ArrowUpRight
-                        size={16}
-                        weight="bold"
-                        className="opacity-70 transition-transform duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:opacity-100"
-                      />
-                    </a>
-                  </li>
-                )
-              })}
-            </ul>
+              {c.email}
+            </a>
           </div>
 
-          <p className="mt-6 text-sm opacity-75">
-            © {new Date().getFullYear()} {c.name}
-          </p>
+          <div className="mt-16 sm:mt-24">
+            <ul className="flex flex-wrap items-center gap-x-10 gap-y-4">
+              {orderedLinks.map((l) => (
+                <li key={l.label}>
+                  <a
+                    href={l.url}
+                    {...ext}
+                    className="group inline-flex items-center gap-1.5 text-lg font-bold tracking-tight text-paper transition-opacity duration-200 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-azure sm:text-xl"
+                  >
+                    <span>{l.label}</span>
+                    <ArrowUpRight
+                      size={16}
+                      weight="bold"
+                      className="opacity-75 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <p className="mt-8 text-xs text-paper/45">
+              © {new Date().getFullYear()} {c.name}
+            </p>
+          </div>
         </div>
 
-        {/* Right: Interactive 3D Hologram */}
-        <div className="relative flex min-h-[380px] flex-col overflow-hidden rounded-3xl border border-white/20 bg-[#061322] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_20px_50px_rgba(6,16,32,.38)] sm:min-h-[430px]">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-30"
-            style={{
-              backgroundImage:
-                'linear-gradient(rgba(56,189,248,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.09) 1px,transparent 1px)',
-              backgroundSize: '26px 26px',
-            }}
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-sky-500/20 via-sky-400/5 to-transparent"
-          />
-
-          <div className="relative z-10 flex-1">
-            <Hologram3D pulseKey={pulseKey} onInteract={handleHologramTap} />
-
-            <div className="pointer-events-none absolute inset-x-0 top-1 flex justify-center px-2">
-              <AnimatePresence mode="wait">
+        {/* Right: Dithered Interactive Portrait + Speech Bubble */}
+        <div className="relative mx-auto flex w-full max-w-[360px] flex-col items-center justify-end md:mx-0 md:ml-auto">
+          <div className="relative z-20 mb-3">
+            <AnimatePresence mode="wait">
+              {copied ? (
                 <motion.div
-                  key={activeMessage}
-                  initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.96 }}
-                  transition={{ duration: 0.25, ease }}
-                  className="max-w-[92%] rounded-full border border-sky-300/25 bg-[#091d34]/85 px-3.5 py-1.5 text-center text-xs font-medium text-sky-100 shadow-[0_6px_20px_rgba(0,0,0,.35)] backdrop-blur-md"
+                  key="copied"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
+                  animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+                  transition={{ duration: 0.2 }}
+                  className="relative rounded-2xl bg-paper px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_8px_24px_rgba(0,0,0,.35)]"
                 >
-                  {activeMessage}
+                  Copied to clipboard.
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-paper"
+                  />
                 </motion.div>
-              </AnimatePresence>
-            </div>
+              ) : (
+                <motion.div
+                  key="prompt"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
+                  animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+                  transition={{ duration: 0.2 }}
+                  className="relative rounded-2xl bg-paper px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_8px_24px_rgba(0,0,0,.35)]"
+                >
+                  Write me anytime.{' '}
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    className="cursor-pointer font-bold text-azure hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure"
+                  >
+                    Click
+                  </button>{' '}
+                  and it’s copied.
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-paper"
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
+
+          <motion.div
+            style={reduce ? {} : { rotateX: rx, rotateY: ry, transformPerspective: 800 }}
+            animate={reduce ? {} : { y: [0, -6, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-[82%] sm:w-[88%]"
+          >
+            <motion.img
+              src="/avatar.png"
+              alt={c.name}
+              draggable={false}
+              drag={!reduce}
+              dragSnapToOrigin
+              dragElastic={0.25}
+              whileDrag={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              animate={reduce ? {} : { rotate: spinCount * 360 }}
+              transition={{ type: 'spring', stiffness: 180, damping: 18 }}
+              onTap={() => setSpinCount((n) => n + 1)}
+              className="w-full cursor-grab select-none drop-shadow-[0_0_1px_rgba(250,250,245,0.35)] active:cursor-grabbing"
+              style={{ touchAction: 'none' }}
+            />
+          </motion.div>
         </div>
       </div>
     </footer>
