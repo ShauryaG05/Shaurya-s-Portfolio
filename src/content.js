@@ -189,8 +189,7 @@ export const content = {
   ],
   experience: [
     // PENDING OWNER CONFIRMATION: organization spelling
-    { role: 'Full Stack Developer intern', org: 'inovamax technologies pvt lmt' },
-    { role: 'Blogger', description: 'Bloged about movies and webseries' },
+    { role: 'Full Stack Developer intern', org: 'Inovamax technologies pvt Lmt' },
   ],
   email: 'shauryag.builds@gmail.com',
   links: [
