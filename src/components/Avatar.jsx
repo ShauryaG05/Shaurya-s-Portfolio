@@ -9,7 +9,7 @@ export function Avatar({ messages, mx, my, name, className = '', bubbleClassName
 
   useEffect(() => {
     setN(0)
-    const t = setTimeout(() => setN((v) => (v === 0 ? 1 : v)), 4200)
+    const t = setTimeout(() => setN((v) => (v === 0 ? 1 : v)), 4800)
     return () => clearTimeout(t)
   }, [messages])
 
@@ -27,7 +27,7 @@ export function Avatar({ messages, mx, my, name, className = '', bubbleClassName
           initial={{ opacity: 0, scale: 0.85, y: 8, filter: 'blur(4px)' }}
           animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
           exit={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
-          transition={{ type: 'spring', duration: 0.4, bounce: 0, delay: n === 0 ? 0.9 : 0 }}
+          transition={{ type: 'spring', duration: 0.45, bounce: 0, delay: n === 0 ? 1.55 : 0 }}
         >
           {m.wave && (
             <motion.span
