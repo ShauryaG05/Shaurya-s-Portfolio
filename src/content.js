@@ -56,6 +56,7 @@ export const content = {
           detail: 'Ships a dedicated static docs site (packport-docs.vercel.app) illustrating the full end-to-end request flow.',
         },
       ],
+      cardStack: ['React 19', 'Node.js', 'Socket.IO', 'MongoDB'],
       stack: [
         { group: 'Frontend', items: ['React 19', 'Vite', 'Tailwind CSS v4', 'Socket.IO Client', 'Base UI'] },
         { group: 'Backend & Agent', items: ['Node.js', 'Express 5', 'Socket.IO', 'MongoDB', 'Mongoose', 'JWT', 'bcrypt'] },
@@ -113,6 +114,7 @@ export const content = {
           detail: 'Combines HD backdrops, runtime and director metadata, touch-friendly cast carousels, and similar-film recommendations.',
         },
       ],
+      cardStack: ['React 19', 'Node.js', 'Express 5', 'TMDB API v3'],
       stack: [
         { group: 'Frontend', items: ['React 19', 'Vite', 'React Router v7', 'Tailwind CSS v4', 'Swiper'] },
         { group: 'Backend & Data', items: ['Node.js', 'Express 5', 'CORS', 'TMDB API v3'] },
@@ -170,7 +172,8 @@ export const content = {
           detail: 'Generates evacuation zones and resource plans using live tools (get_location_risk, get_current_cyclone_data).',
         },
       ],
-      stack: [
+      cardStack: ['React 18', 'FastAPI', 'Scikit-Learn', 'Grok AI (xAI)'],
+        stack: [
         { group: 'Frontend', items: ['React 18', 'Vite', 'Tailwind CSS v4', 'Leaflet', 'Recharts', 'Three.js'] },
         { group: 'Backend & AI', items: ['Python', 'FastAPI', 'Uvicorn', 'Scikit-Learn', 'NumPy', 'Grok AI (xAI)', 'OpenWeather', 'OSM Overpass'] },
       ],
